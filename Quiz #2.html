@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Marketing Quiz - Part 2</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f9fafb; color: #333; }
+    h1 { text-align: center; }
+    .question { margin-bottom: 20px; padding: 15px; background: #fff; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .options button { display: block; margin: 5px 0; padding: 10px; width: 100%; border: 1px solid #ccc; border-radius: 6px; background: #f0f0f0; cursor: pointer; text-align: left; }
+    .options button:hover { background: #e2e8f0; }
+    .feedback { margin-top: 10px; font-weight: bold; }
+    .correct { color: green; }
+    .incorrect { color: red; }
+    textarea { width: 100%; height: 80px; margin-top: 10px; border-radius: 6px; border: 1px solid #ccc; padding: 8px; }
+    .reveal-btn { margin-top: 10px; padding: 6px 12px; border: none; border-radius: 6px; background: #2563eb; color: #fff; cursor: pointer; }
+    .model-answer { margin-top: 10px; padding: 10px; background: #fef9c3; border-left: 4px solid #facc15; display: none; border-radius: 6px; }
+    #score { font-size: 1.2em; margin: 20px 0; text-align: center; }
+  </style>
+</head>
+<body>
+  <h1>Marketing Quiz — Part 2</h1>
+  <div id="quiz"></div>
+  <div id="score"></div>
+
+  <script>
+    const mcqQuestions = [
+      {q: "Q1. Which is NOT a standard criterion for an attractive segment?", options: ["A) Measurable", "B) Substantial", "C) Actionable", "D) Charismatic"], answer: 3, explanation: "Classics: measurable, substantial, reachable, differentiable, actionable. 'Charismatic' is not a criterion."},
+      {q: "Q2. Differentiated targeting means a brand...", options: ["A) Serves all buyers with one mix", "B) Serves multiple segments with tailored mixes", "C) Ignores segments and copies leader", "D) Changes segment every week"], answer: 1, explanation: "Differentiated = several segments, each with its own mix."},
+      {q: "Q3. For a meal-kit brand, which is MOST likely a point of parity (PoP)?", options: ["A) Edible ingredients", "B) Next-day delivery accuracy ±2h", "C) Fresh ingredients & recipe cards", "D) Exclusive chef collab menu"], answer: 2, explanation: "Fresh ingredients & recipes are table stakes; tight delivery accuracy or exclusive collabs can be PoDs."},
+      {q: "Q4. Which positioning is strongest?", options: ["A) Brand Z is the best for everyone", "B) For students on a budget, Brand Z earbuds deliver clear calls...", "C) Brand Z is innovative and stylish", "D) Brand Z beats others"], answer: 1, explanation: "Includes target, benefit, frame of reference/alt, and proof."},
+      {q: "Q5. On a perceptual map for commuter e-bikes, which axes make sense?", options: ["A) Battery range ↔ Weight", "B) Sticker count ↔ Logo size", "C) CEO age ↔ Stock price", "D) Wheel spoke count ↔ Paint name"], answer: 0, explanation: "Pick buyer-relevant trade-offs (range vs weight)."},
+      {q: "Q6. High-involvement purchases typically involve...", options: ["A) Minimal search and quick habit", "B) More information search and careful evaluation", "C) No need for proof", "D) Only impulse decisions"], answer: 1, explanation: "High involvement → more search/evaluation; low → habit/impulse."},
+      {q: "Q7. During Consideration, the best tactic is...", options: ["A) Billboard with only logo", "B) Comparison page with proof points", "C) Cart-abandon email", "D) Loyalty points program"], answer: 1, explanation: "Consideration = help compare with credible proof."},
+      {q: "Q8. A 'moment of truth' example is...", options: ["A) Seeing a logo on campus", "B) The first streaming session plays instantly in HD", "C) An internal staff meeting", "D) A historic brand story"], answer: 1, explanation: "A crucial experience that strongly shapes perception."},
+      {q: "Q9. Best evidence for claim 'Whitens teeth in 2 weeks' is...", options: ["A) Influencer unboxing", "B) Random online comments", "C) Before/after clinical test vs control", "D) New mint flavour"], answer: 2, explanation: "Direct, credible outcome evidence beats fluff."},
+      {q: "Q10. Which change most strengthens defendability of a PoD?", options: ["A) Add more slogans", "B) Tie benefit to proprietary tech/data", "C) Change logo colour", "D) Use more emojis"], answer: 1, explanation: "Capabilities hard to copy make PoD defensible."},
+      {q: "Q11. Guardrails for price are...", options: ["A) Competitor price & markup", "B) Cost floor & willingness-to-pay ceiling", "C) Media CPM & promo budget", "D) Store rent & payroll"], answer: 1, explanation: "Stay above cost and within WTP (value) ceiling."},
+      {q: "Q12. If variable cost is $8 and WTP is $12–$18, which value-based entry price fits?", options: ["A) $9", "B) $11", "C) $14", "D) $20"], answer: 2, explanation: "Above cost, inside WTP, leaves headroom for flagship."},
+      {q: "Q13. Which is the BEST Awareness KPI?", options: ["A) Aided ad recall %", "B) Cart conversions", "C) Refund time", "D) Average basket size"], answer: 0, explanation: "Match KPIs to funnel stage."},
+      {q: "Q14. Which tactic maps to Conversion stage?", options: ["A) TikTok reach ad", "B) In-store demo with 'Buy now'", "C) Comparison blog post", "D) Brand heritage video"], answer: 1, explanation: "Conversion = close the sale (demo/offer/checkout)."}
+    ];
+
+    const devQuestions = [
+      {q: "Q15. Nike Run Club Positioning (Campus 5K)", model: "For campus 5K beginners, Nike Run Club helps start safely, unlike solo plans, because coach-led 20-min sessions + progress tracking. Stage: Consideration. KPI: app installs or plan starts."},
+      {q: "Q16. Streaming Student Promo", model: "Study & save with Basic with Ads. Proof: student rate vs standard; same catalog. CTA: Start 30-day trial. Places: IG stories + campus posters. KPI: student sign-ups."},
+      {q: "Q17. Oat Milk Brand Positioning", model: "PoD vs dairy: lactose-free + lower impact (LCA). PoD vs generic plant milks: foam-stable for lattes. Proof: third-party LCA + blind latte test. KPI: product page visits."},
+      {q: "Q18. Budget Sneaker Line", model: "Message: Everyday style that holds up. Proof: wear-test rating after 30 days; returns <3%. CTA: Try under $60. Metric: ad-driven product page visits / add-to-cart."},
+      {q: "Q19. Membership Trial Pricing", model: "Entry $3.99/mo; Flagship $8.99/mo (inside WTP). Rationale: capture heavy-user value while keeping low-friction entry."},
+      {q: "Q20. Premium Resale Program", model: "Message: Premium gear for less. Proof: certified quality check + 1-year warranty. CTA: Shop Like New. Stage: Consideration. KPI: visits from ad to Like-New collection."}
+    ];
+
+    let score = 0;
+
+    function renderQuiz() {
+      const quizDiv = document.getElementById('quiz');
+
+      mcqQuestions.forEach((item, idx) => {
+        const qDiv = document.createElement('div');
+        qDiv.className = 'question';
+        qDiv.innerHTML = `<p><strong>${item.q}</strong></p>`;
+
+        const optDiv = document.createElement('div');
+        optDiv.className = 'options';
+
+        item.options.forEach((opt, i) => {
+          const btn = document.createElement('button');
+          btn.textContent = opt;
+          btn.onclick = () => {
+            if (!qDiv.querySelector('.feedback')) {
+              const fb = document.createElement('div');
+              fb.className = 'feedback';
+              if (i === item.answer) {
+                fb.innerHTML = `<span class='correct'>✔ Correct!</span> ${item.explanation}`;
+                score++;
+              } else {
+                fb.innerHTML = `<span class='incorrect'>✘ Incorrect.</span> ${item.explanation}`;
+              }
+              qDiv.appendChild(fb);
+              updateScore();
+            }
+          };
+          optDiv.appendChild(btn);
+        });
+        qDiv.appendChild(optDiv);
+        quizDiv.appendChild(qDiv);
+      });
+
+      devQuestions.forEach((item) => {
+        const qDiv = document.createElement('div');
+        qDiv.className = 'question';
+        qDiv.innerHTML = `<p><strong>${item.q}</strong></p>`;
+        const ta = document.createElement('textarea');
+        qDiv.appendChild(ta);
+        const revealBtn = document.createElement('button');
+        revealBtn.className = 'reveal-btn';
+        revealBtn.textContent = 'Reveal Model Answer';
+        const modelDiv = document.createElement('div');
+        modelDiv.className = 'model-answer';
+        modelDiv.textContent = item.model;
+        revealBtn.onclick = () => { modelDiv.style.display = 'block'; };
+        qDiv.appendChild(revealBtn);
+        qDiv.appendChild(modelDiv);
+        quizDiv.appendChild(qDiv);
+      });
+    }
+
+    function updateScore() {
+      document.getElementById('score').textContent = `Score: ${score} / ${mcqQuestions.length}`;
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
